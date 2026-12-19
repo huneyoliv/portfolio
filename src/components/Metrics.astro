@@ -1,0 +1,73 @@
+---
+import { siteConfig } from "../config";
+import { messages, type Lang } from "../i18n";
+
+interface Props {
+  lang: Lang;
+  repoCount: number;
+}
+
+const { lang, repoCount } = Astro.props;
+const t = messages[lang];
+
+const years = Math.max(1, new Date().getFullYear() - siteConfig.startYear);
+const items = [
+  { value: years, suffix: "", label: t.metrics.years },
+  { value: 100, prefix: "+", suffix: "", label: t.metrics.devices },
+  ...(repoCount > 0 ? [{ value: repoCount, prefix: "+", suffix: "", label: t.metrics.repos }] : []),
+  { value: 16, prefix: "", suffix: "", label: t.metrics.stars },
+];
+---
+
+<section class="border-y border-line bg-surface/60" aria-label={t.metrics.title}>
+  <div class="shell grid grid-cols-2 gap-px overflow-hidden py-8 md:py-10" style={`grid-template-columns: repeat(${items.length}, minmax(0, 1fr))`}>
+    {items.map((item, i) => (
+      <div
+        class="px-2 md:px-6"
+        data-reveal
+        style={`--reveal-delay:${i * 80}ms`}
+      >
+        <p class="font-mono text-3xl font-semibold tracking-tight text-ink md:text-4xl">
+          {item.prefix && <span class="text-accent">{item.prefix}</span>}
+          <span data-count={item.value}>{item.value}</span>
+          {item.suffix && <span class="text-accent">{item.suffix}</span>}
+        </p>
+        <p class="mt-1.5 text-balance text-xs leading-snug text-muted md:text-sm">{item.label}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  const counters = document.querySelectorAll<HTMLElement>("[data-count]");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduce && "IntersectionObserver" in window) {
+    const animate = (el: HTMLElement) => {
+      const target = Number(el.dataset.count || "0");
+      const duration = 1100;
+      const start = performance.now();
+      const step = (now: number) => {
+        const p = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = String(Math.round(target * eased));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            animate(entry.target as HTMLElement);
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.5 }
+    );
+    counters.forEach((el) => {
+      el.textContent = "0";
+      io.observe(el);
+    });
+  }
+</script>

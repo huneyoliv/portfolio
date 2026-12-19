@@ -1,55 +1,89 @@
 ---
 import { siteConfig } from "../config";
-import { t } from "../i18n/index";
+import { messages, localePath, type Lang } from "../i18n";
+import Icons from "./Icons.astro";
+import Signature from "./Signature.astro";
 
 interface Props {
-  lang?: string;
-  hasExperience?: boolean;
-  hasCertifications?: boolean;
-  translatedTitle?: string;
+  lang: Lang;
 }
 
-const { lang = "pt", hasExperience = false, hasCertifications = false, translatedTitle } = Astro.props;
-const title = translatedTitle || siteConfig.title;
+const { lang } = Astro.props;
+const t = messages[lang];
 
 const navItems = [
-  { key: "nav.about", href: "#about" },
-  { key: "nav.projects", href: "#projects" },
-  ...(hasExperience ? [{ key: "nav.experience", href: "#experience" }] : []),
-  { key: "nav.education", href: "#education" },
-  ...(hasCertifications ? [{ key: "nav.certifications", href: "#certifications" }] : []),
-  { key: "nav.contact", href: "#contact" },
+  { label: t.nav.about, href: "#about" },
+  { label: t.nav.projects, href: "#projects" },
+  { label: t.nav.experience, href: "#experience" },
+  { label: t.nav.education, href: "#education" },
+  { label: t.nav.certifications, href: "#certifications" },
+  { label: t.nav.contact, href: "#contact" },
+];
+
+const socials = [
+  { label: "GitHub", href: siteConfig.social.github, icon: "github" },
+  { label: "LinkedIn", href: siteConfig.social.linkedin, icon: "linkedin" },
+  { label: "Twitter / X", href: siteConfig.social.twitter, icon: "twitter" },
+  { label: t.contact.emailLabel, href: `mailto:${siteConfig.social.email}`, icon: "mail" },
 ];
 ---
 
-<footer class="border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950">
-  <div class="max-w-5xl mx-auto px-6 py-12">
-    <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+<footer class="relative overflow-hidden border-t border-line bg-surface/50">
+  <div class="shell py-12 md:py-16">
+    <div class="grid gap-10 md:grid-cols-[1.2fr_0.8fr]">
       <div>
-        <h3 class="text-lg font-bold text-neutral-900 dark:text-white tracking-tight">
-          &lt;{siteConfig.name} /&gt;
-        </h3>
-        <p class="text-sm text-neutral-500 dark:text-neutral-400 mt-1">{title}</p>
+        <Signature alt={t.footer.signatureAlt} class="max-w-xs text-ink/80" />
+        <p class="mt-5 max-w-sm text-sm leading-relaxed text-muted">{t.footer.tagline}</p>
+        <p class="mt-1 font-mono text-xs text-muted">
+          <a href={localePath(lang, "/")} class="inline-flex min-h-11 items-center text-accent hover:underline">{siteConfig.siteUrl.replace(/^https?:\/\//, "")}</a>
+        </p>
       </div>
 
-      <ul class="flex items-center gap-6 text-sm flex-wrap justify-center">
-        {navItems.map((item) => (
-          <li>
-            <a
-              href={item.href}
-              class="text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors"
-            >
-              {t(item.key, lang)}
-            </a>
-          </li>
-        ))}
-      </ul>
+      <div class="grid grid-cols-2 gap-6">
+        <nav aria-label={t.footer.navTitle}>
+          <p class="mb-3 font-mono text-[0.65rem] uppercase tracking-widest text-muted">{t.footer.navTitle}</p>
+          <ul>
+            {navItems.map((item) => (
+              <li>
+                <a href={item.href} class="inline-flex min-h-11 items-center text-sm text-muted transition-colors hover:text-accent">{item.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div>
+          <p class="mb-3 font-mono text-[0.65rem] uppercase tracking-widest text-muted">{t.footer.socialTitle}</p>
+          <ul>
+            {socials.map((s) => (
+              <li>
+                <a
+                  href={s.href}
+                  target={s.href.startsWith("http") ? "_blank" : undefined}
+                  rel={s.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  class="inline-flex min-h-11 items-center gap-2 text-sm text-muted transition-colors hover:text-accent"
+                >
+                  <Icons name={s.icon} size={14} />
+                  {s.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </div>
 
-    <div class="mt-8 pt-6 border-t border-neutral-200 dark:border-neutral-800 text-center">
-      <p class="text-xs text-neutral-400 dark:text-neutral-500">
-        &copy; {new Date().getFullYear()} {siteConfig.name}. {t("footer.rights", lang)}
+    <div class="mt-10 flex flex-col items-start justify-between gap-4 border-t border-line pt-6 sm:flex-row sm:items-center">
+      <p class="text-xs text-muted">
+        &copy; {new Date().getFullYear()} {siteConfig.name}. {t.footer.rights}
       </p>
+      <p class="font-mono text-[0.68rem] text-muted">{t.footer.built}</p>
+      <a
+        href="#top"
+        class="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line px-3 font-mono text-[0.68rem] text-muted transition-colors hover:border-accent hover:text-accent"
+        aria-label={t.a11y.backToTop}
+      >
+        <Icons name="arrowUp" size={13} />
+        top
+      </a>
     </div>
   </div>
 </footer>

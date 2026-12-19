@@ -6,9 +6,17 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "scrape": "node scripts/linkedin-scrape.mjs"
+    "check": "astro check",
+    "test": "vitest run",
+    "scrape": "node scripts/linkedin-scrape.mjs",
+    "signature": "node scripts/optimize-signature.mjs",
+    "og": "node scripts/generate-og.mjs",
+    "media": "node scripts/fetch-project-media.mjs"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
     "@tailwindcss/vite": "^4.1.11",
     "apify-client": "^2.22.3",
     "astro": "^5.12.3",
@@ -17,6 +25,8 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.8",
     "jsdom": "^29.0.2",
+    "sharp": "^0.35.6",
+    "svgo": "^4.1.0",
     "typescript": "^5.9.3",
     "vitest": "^4.1.4"
   }

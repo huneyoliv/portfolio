@@ -1,0 +1,17 @@
+---
+interface Props {
+  class?: string;
+  alt: string;
+  animated?: boolean;
+  role?: "img" | "presentation";
+}
+
+const { class: className = "", alt, animated = false, role = "img" } = Astro.props;
+---
+
+<span
+  class:list={["signature", animated && "signature-draw", className]}
+  role={role === "img" ? "img" : undefined}
+  aria-label={role === "img" ? alt : undefined}
+  aria-hidden={role === "presentation" ? "true" : undefined}
+></span>

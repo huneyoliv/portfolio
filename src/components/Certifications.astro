@@ -1,69 +1,76 @@
 ---
-import { siteConfig } from "../config";
-import { t } from "../i18n/index";
+import { messages, type Lang } from "../i18n";
 import type { LinkedInCertification } from "../lib/linkedin";
+import Icons from "./Icons.astro";
 
 interface Props {
-  lang?: string;
-  certifications?: LinkedInCertification[];
+  lang: Lang;
+  certifications: (LinkedInCertification & { translatedName?: string })[];
 }
 
-const { lang = "pt", certifications = [] } = Astro.props;
+const { lang, certifications } = Astro.props;
+const t = messages[lang];
+
+function monogram(authority: string): string {
+  const clean = (authority || "?").trim();
+  const words = clean.split(/\s+/).filter(Boolean);
+  if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+  return clean.slice(0, 2).toUpperCase();
+}
 ---
 
 {certifications.length > 0 && (
-  <section id="certifications" class="py-24 px-6">
-    <div class="max-w-5xl mx-auto">
-      <h2
-        class="text-3xl font-bold text-neutral-900 dark:text-white mb-2 tracking-tight"
-      >
-        {t("certifications.title", lang)}
-      </h2>
-      <div
-        class="w-16 h-1 mb-10 rounded-full"
-        style={`background-color: ${siteConfig.accentColor}`}
-      ></div>
+  <section id="certifications" class="relative border-t border-line py-20 md:py-28" aria-labelledby="certifications-title">
+    <div class="shell">
+      <div class="mb-10 flex items-end gap-4" data-reveal>
+        <span class="eyebrow pb-1.5">{t.certifications.number}</span>
+        <h2 id="certifications-title" class="section-title">{t.certifications.title}</h2>
+      </div>
 
-      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {certifications.map((cert) => (
-          <div class="p-5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-neutral-400 dark:hover:border-neutral-600 transition-all">
-            <div class="flex items-start gap-3">
-              <div
-                class="mt-1 w-10 h-10 rounded-lg flex items-center justify-center shrink-0 overflow-hidden bg-white shadow-sm border border-neutral-100 dark:border-neutral-800"
-              >
-                <img 
-                  src={cert.logo && cert.logo.length > 5 ? cert.logo : `https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://${cert.authority ? cert.authority.toLowerCase().replace(/[^a-z0-9]/g, '') : 'default'}.com&size=128`}
-                  alt={cert.authority || 'Certification'}
-                  class="w-full h-full object-contain p-1"
-                  onerror={`this.onerror=null;this.src='https://ui-avatars.com/api/?name=${cert.authority ? cert.authority.replace(/\\s+/g, '+') : 'C'}&background=random&color=fff';`}
-                />
+      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {certifications.map((cert, index) => {
+          const name = cert.translatedName || cert.name;
+          const hasLogo = cert.logo && cert.logo.length > 5;
+          return (
+            <article
+              class="card spotlight flex items-start gap-4 p-5"
+              data-reveal
+              style={`--reveal-delay:${(index % 3) * 80}ms`}
+            >
+              <div class="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl border border-line bg-surface-2">
+                {hasLogo ? (
+                  <img
+                    src={cert.logo}
+                    alt=""
+                    width="44"
+                    height="44"
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-contain p-1.5"
+                  />
+                ) : (
+                  <span class="font-mono text-xs font-bold text-accent" aria-hidden="true">{monogram(cert.authority)}</span>
+                )}
               </div>
-              <div>
-                <h3 class="text-sm font-semibold text-neutral-900 dark:text-white leading-tight">
-                  {cert.name}
-                </h3>
-                {cert.authority && (
-                  <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-                    {cert.authority}
-                  </p>
-                )}
-                {cert.startDate && (
-                  <p class="text-[10px] text-neutral-400 dark:text-neutral-500 mt-1">
-                    {cert.startDate}
-                  </p>
-                )}
+              <div class="min-w-0">
+                <h3 class="text-sm font-semibold leading-snug">{name}</h3>
+                {cert.authority && <p class="mt-1 text-xs text-muted">{cert.authority}</p>}
+                {cert.startDate && <p class="mt-1 font-mono text-[0.68rem] text-muted">{cert.startDate}</p>}
                 {cert.url && (
-                  <div class="mt-2">
-                    <a href={cert.url} target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors inline-flex items-center gap-1">
-                      Link de verificação
-                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                    </a>
-                  </div>
+                  <a
+                    href={cert.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="mt-1 inline-flex min-h-11 items-center gap-1.5 text-xs font-medium text-accent transition-opacity hover:opacity-80"
+                  >
+                    <Icons name="shield" size={13} />
+                    {t.certifications.verify}
+                  </a>
                 )}
               </div>
-            </div>
-          </div>
-        ))}
+            </article>
+          );
+        })}
       </div>
     </div>
   </section>

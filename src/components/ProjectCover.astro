@@ -1,0 +1,50 @@
+---
+import type { Project } from "../data/projects";
+
+interface Props {
+  project: Project;
+  lang: "pt" | "en";
+  class?: string;
+}
+
+const { project, lang, class: className = "" } = Astro.props;
+const first = project.images[0];
+
+const motifLabel: Record<Project["coverMotif"], string> = {
+  mobile: "desktop / flutter",
+  map: "monorepo / mobility",
+  download: "cli / library",
+  terminal: "api / automation",
+};
+---
+
+<div class:list={["relative aspect-[16/10] w-full overflow-hidden bg-surface-2", className]}>
+  {first ? (
+    <img
+      src={first.src}
+      width={first.width}
+      height={first.height}
+      alt={first.alt[lang]}
+      loading="lazy"
+      decoding="async"
+      class="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+    />
+  ) : (
+    <div class="blueprint absolute inset-0 grid place-items-center">
+      <div class="relative m-6 w-[calc(100%-3rem)] max-w-sm rounded-lg border border-line-strong bg-surface/85 p-4 font-mono text-[0.7rem] text-muted shadow-sm">
+        <div class="mb-3 flex items-center justify-between border-b border-line pb-2">
+          <span class="uppercase tracking-widest text-accent">{motifLabel[project.coverMotif]}</span>
+          <span aria-hidden="true">● ● ●</span>
+        </div>
+        <p class="text-lg font-semibold uppercase tracking-tight text-ink">{project.name}</p>
+        <p class="mt-1 line-clamp-2 text-ink/70">{project.tagline[lang]}</p>
+        <div class="mt-4 flex flex-wrap gap-1.5">
+          {project.stack.slice(0, 4).map((tech) => (
+            <span class="rounded border border-line px-1.5 py-0.5 text-[0.62rem]">{tech}</span>
+          ))}
+        </div>
+      </div>
+    </div>
+  )}
+  <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true"></div>
+</div>

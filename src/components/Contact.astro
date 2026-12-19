@@ -1,127 +1,265 @@
 ---
 import { siteConfig } from "../config";
-import { t } from "../i18n/index";
+import { messages, type Lang } from "../i18n";
+import Icons from "./Icons.astro";
 
 interface Props {
-  lang?: string;
+  lang: Lang;
+  web3formsKey?: string;
 }
 
-const { lang = "pt" } = Astro.props;
-const web3formsKey = import.meta.env.WEB3FORMS_KEY || "";
+const { lang, web3formsKey = "" } = Astro.props;
+const t = messages[lang];
+const hasForm = Boolean(web3formsKey);
+
+const socials = [
+  { label: "GitHub", href: siteConfig.social.github, icon: "github" },
+  { label: "LinkedIn", href: siteConfig.social.linkedin, icon: "linkedin" },
+  { label: "Twitter / X", href: siteConfig.social.twitter, icon: "twitter" },
+];
 ---
 
-<section id="contact" class="py-24 px-6 bg-neutral-50 dark:bg-neutral-900/50">
-  <div class="max-w-5xl mx-auto">
-    <h2
-      class="text-3xl font-bold text-neutral-900 dark:text-white mb-2 tracking-tight"
-    >
-      {t("contact.title", lang)}
-    </h2>
-    <div
-      class="w-16 h-1 mb-10 rounded-full"
-      style={`background-color: ${siteConfig.accentColor}`}
-    ></div>
+<section id="contact" class="relative border-t border-line py-20 md:py-28" aria-labelledby="contact-title">
+  <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_70%_20%,var(--glow),transparent_55%)]" aria-hidden="true"></div>
+  <div class="shell relative grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
+    <div data-reveal>
+      <div class="mb-4 flex items-end gap-4">
+        <span class="eyebrow pb-1.5">{t.contact.number}</span>
+        <h2 id="contact-title" class="section-title">{t.contact.title}</h2>
+      </div>
+      <p class="max-w-lg text-pretty text-base leading-relaxed text-muted md:text-lg">{t.contact.lead}</p>
 
-    <div class="max-w-xl">
-      <form
-        id="contact-form"
-        class="space-y-5"
-      >
-        <div>
-          <label for="contact-name" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
-            {t("contact.name", lang)}
-          </label>
-          <input
-            type="text"
-            id="contact-name"
-            name="name"
-            required
-            class="w-full px-4 py-2.5 text-sm rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-offset-0 transition-shadow"
-            style={`--tw-ring-color: ${siteConfig.accentColor}`}
-          />
-        </div>
-        <div>
-          <label for="contact-email" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
-            {t("contact.email", lang)}
-          </label>
-          <input
-            type="email"
-            id="contact-email"
-            name="email"
-            required
-            class="w-full px-4 py-2.5 text-sm rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-offset-0 transition-shadow"
-            style={`--tw-ring-color: ${siteConfig.accentColor}`}
-          />
-        </div>
-        <div>
-          <label for="contact-message" class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
-            {t("contact.message", lang)}
-          </label>
-          <textarea
-            id="contact-message"
-            name="message"
-            rows="5"
-            required
-            class="w-full px-4 py-2.5 text-sm rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-offset-0 transition-shadow resize-none"
-            style={`--tw-ring-color: ${siteConfig.accentColor}`}
-          ></textarea>
+      <div class="mt-8 rounded-2xl border border-line bg-surface p-5">
+        <p class="font-mono text-[0.65rem] uppercase tracking-widest text-muted">{t.contact.emailLabel}</p>
+        <div class="mt-2 flex flex-wrap items-center gap-3">
+          <a
+            href={`mailto:${siteConfig.social.email}`}
+            class="inline-flex min-h-11 items-center break-all text-lg font-semibold tracking-tight text-ink underline decoration-accent/50 decoration-2 underline-offset-4 transition-colors hover:text-accent md:text-xl"
+          >
+            {siteConfig.social.email}
+          </a>
         </div>
         <button
-          type="submit"
-          id="contact-submit"
-          class="px-6 py-2.5 text-sm font-medium text-white rounded-lg transition-all hover:opacity-90 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
-          style={`background-color: ${siteConfig.accentColor}`}
+          type="button"
+          id="copy-email"
+          class="btn-ghost mt-4 min-h-9 px-3.5 py-1.5 text-xs"
+          data-copy-label={t.contact.copy}
+          data-copied-label={t.contact.copied}
+          data-failed-label={t.contact.copyFailed}
         >
-          {t("contact.send", lang)}
+          <Icons name="copy" size={14} />
+          <span>{t.contact.copy}</span>
         </button>
-        <div id="contact-status" class="hidden text-sm mt-3"></div>
-      </form>
+      </div>
+
+      <ul class="mt-6 flex items-center gap-2">
+        {socials.map((s) => (
+          <li>
+            <a
+              href={s.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={s.label}
+              class="inline-flex h-10 items-center gap-2 rounded-lg border border-line bg-surface px-3.5 text-xs font-medium text-muted transition-colors hover:border-line-strong hover:text-ink"
+            >
+              <Icons name={s.icon} size={16} />
+              {s.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div data-reveal style="--reveal-delay:120ms">
+      {hasForm ? (
+        <form
+          id="contact-form"
+          class="rounded-2xl border border-line bg-surface p-5 md:p-7"
+          novalidate
+        >
+          <h3 class="text-lg font-semibold tracking-tight">{t.contact.formTitle}</h3>
+
+          <div class="mt-5 grid gap-4 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+              <label for="contact-name" class="mb-1.5 block text-xs font-medium text-muted">{t.contact.name}</label>
+              <input
+                type="text"
+                id="contact-name"
+                name="name"
+                required
+                autocomplete="name"
+                class="w-full rounded-lg border border-line bg-bg px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 transition-colors focus:border-accent focus:outline-none"
+                aria-describedby="contact-name-error"
+              />
+              <p id="contact-name-error" class="mt-1 hidden text-xs text-red-500"></p>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="contact-email" class="mb-1.5 block text-xs font-medium text-muted">{t.contact.email}</label>
+              <input
+                type="email"
+                id="contact-email"
+                name="email"
+                required
+                autocomplete="email"
+                class="w-full rounded-lg border border-line bg-bg px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 transition-colors focus:border-accent focus:outline-none"
+                aria-describedby="contact-email-error"
+              />
+              <p id="contact-email-error" class="mt-1 hidden text-xs text-red-500"></p>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="contact-message" class="mb-1.5 block text-xs font-medium text-muted">{t.contact.message}</label>
+              <textarea
+                id="contact-message"
+                name="message"
+                rows="5"
+                required
+                placeholder={t.contact.messagePlaceholder}
+                class="w-full resize-y rounded-lg border border-line bg-bg px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 transition-colors focus:border-accent focus:outline-none"
+                aria-describedby="contact-message-error"
+              ></textarea>
+              <p id="contact-message-error" class="mt-1 hidden text-xs text-red-500"></p>
+            </div>
+          </div>
+
+          <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+          <div class="mt-5 flex flex-wrap items-center gap-4">
+            <button type="submit" id="contact-submit" class="btn-primary cursor-pointer disabled:cursor-not-allowed disabled:opacity-60">
+              <span id="contact-submit-label">{t.contact.send}</span>
+              <Icons name="arrowRight" size={16} />
+            </button>
+            <p class="text-xs text-muted">{t.contact.privacyNote}</p>
+          </div>
+
+          <p id="contact-status" class="mt-4 hidden text-sm" role="status" aria-live="polite"></p>
+        </form>
+      ) : (
+        <div class="rounded-2xl border border-dashed border-line-strong bg-surface p-6">
+          <p class="text-sm leading-relaxed text-muted">{t.contact.unavailable}</p>
+        </div>
+      )}
     </div>
   </div>
 </section>
 
-<script define:vars={{ email: siteConfig.social.email, successMsg: t("contact.success", lang), errorMsg: t("contact.error", lang), w3fKey: web3formsKey }}>
-  const form = document.getElementById("contact-form");
+<script is:inline type="application/json" id="contact-strings" set:html={JSON.stringify({
+  w3fKey: web3formsKey,
+  email: siteConfig.social.email,
+  sending: t.contact.sending,
+  send: t.contact.send,
+  success: t.contact.success,
+  error: t.contact.error,
+  nameRequired: t.contact.nameRequired,
+  emailInvalid: t.contact.emailInvalid,
+  messageRequired: t.contact.messageRequired,
+})}></script>
+
+<script>
+  interface ContactStrings {
+    w3fKey: string;
+    email: string;
+    sending: string;
+    send: string;
+    success: string;
+    error: string;
+    nameRequired: string;
+    emailInvalid: string;
+    messageRequired: string;
+  }
+  const stringsEl = document.getElementById("contact-strings");
+  const strings: ContactStrings = JSON.parse(stringsEl?.textContent || "{}");
+
+  // Copy email
+  const copyBtn = document.getElementById("copy-email");
+  copyBtn?.addEventListener("click", async () => {
+    const label = copyBtn.querySelector("span");
+    try {
+      await navigator.clipboard.writeText(strings.email);
+      if (label) label.textContent = copyBtn.getAttribute("data-copied-label") || "";
+    } catch {
+      if (label) label.textContent = copyBtn.getAttribute("data-failed-label") || "";
+    }
+    setTimeout(() => {
+      if (label) label.textContent = copyBtn.getAttribute("data-copy-label") || "";
+    }, 1800);
+  });
+
+  // Contact form
+  const form = document.getElementById("contact-form") as HTMLFormElement | null;
   const status = document.getElementById("contact-status");
-  const submitBtn = document.getElementById("contact-submit");
+  const submit = document.getElementById("contact-submit") as HTMLButtonElement | null;
+  const submitLabel = document.getElementById("contact-submit-label");
+
+  const showError = (id: string, message: string | null) => {
+    const field = document.getElementById(id);
+    const error = document.getElementById(`${id}-error`);
+    if (error) {
+      error.textContent = message || "";
+      error.classList.toggle("hidden", !message);
+    }
+    field?.setAttribute("aria-invalid", message ? "true" : "false");
+  };
 
   form?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const formData = new FormData(form);
-    const name = formData.get("name");
-    const senderEmail = formData.get("email");
-    const message = formData.get("message");
+    if (!form || !submit || !strings.w3fKey) return;
 
-    submitBtn.disabled = true;
-    submitBtn.textContent = "...";
+    const name = (form.elements.namedItem("name") as HTMLInputElement).value.trim();
+    const senderEmail = (form.elements.namedItem("email") as HTMLInputElement).value.trim();
+    const message = (form.elements.namedItem("message") as HTMLTextAreaElement).value.trim();
+    const honeypot = (form.elements.namedItem("botcheck") as HTMLInputElement)?.checked;
+
+    let valid = true;
+    showError("contact-name", name ? null : strings.nameRequired);
+    if (!name) valid = false;
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail);
+    showError("contact-email", emailOk ? null : strings.emailInvalid);
+    if (!emailOk) valid = false;
+    showError("contact-message", message ? null : strings.messageRequired);
+    if (!message) valid = false;
+    if (!valid || honeypot) {
+      if (!valid) form.querySelector<HTMLElement>("[aria-invalid='true']")?.focus();
+      return;
+    }
+
+    submit.disabled = true;
+    if (submitLabel) submitLabel.textContent = strings.sending;
+    if (status) status.classList.add("hidden");
 
     try {
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        signal: AbortSignal.timeout(15_000),
         body: JSON.stringify({
-          access_key: w3fKey,
+          access_key: strings.w3fKey,
           name,
           email: senderEmail,
           message,
-          to: email,
+          subject: `[huneyoliv.dev.br] Novo contato de ${name}`,
+          from_name: "huneyoliv.dev.br",
         }),
       });
-
-      if (res.ok) {
-        status.textContent = successMsg;
-        status.className = "text-sm mt-3 text-green-600 dark:text-green-400";
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.success !== false) {
+        if (status) {
+          status.textContent = strings.success;
+          status.className = "mt-4 text-sm text-emerald-600 dark:text-emerald-400";
+          status.classList.remove("hidden");
+        }
         form.reset();
       } else {
-        throw new Error();
+        throw new Error("request failed");
       }
     } catch {
-      status.textContent = errorMsg;
-      status.className = "text-sm mt-3 text-red-600 dark:text-red-400";
+      if (status) {
+        status.textContent = strings.error;
+        status.className = "mt-4 text-sm text-red-500";
+        status.classList.remove("hidden");
+      }
+    } finally {
+      submit.disabled = false;
+      if (submitLabel) submitLabel.textContent = strings.send;
     }
-
-    status.classList.remove("hidden");
-    submitBtn.disabled = false;
-    submitBtn.textContent = form.querySelector("button").dataset.label || "Send";
   });
 </script>

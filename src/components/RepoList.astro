@@ -1,0 +1,132 @@
+---
+import { messages, type Lang } from "../i18n";
+import type { GitHubRepo } from "../lib/github";
+import Icons from "./Icons.astro";
+
+interface Props {
+  lang: Lang;
+  repos: GitHubRepo[];
+  featuredSlugs: string[];
+  limit?: number;
+}
+
+const { lang, repos, featuredSlugs, limit = 6 } = Astro.props;
+const t = messages[lang];
+const featured = new Set(featuredSlugs);
+
+// Compact list: exclude featured cases and preference names that have no metadata yet.
+const others = repos.filter((repo) => !featured.has(repo.name.toLowerCase()));
+
+const dateFmt = new Intl.DateTimeFormat(lang === "pt" ? "pt-BR" : "en-US", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function formatDate(value: string): string {
+  if (!value) return "";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "" : dateFmt.format(date);
+}
+---
+
+{others.length > 0 && (
+  <section id="repos" class="pb-20 md:pb-28" aria-labelledby="repos-title">
+    <div class="shell">
+      <div class="mb-6 flex flex-col justify-between gap-3 md:flex-row md:items-end" data-reveal>
+        <div>
+          <h3 id="repos-title" class="text-2xl font-semibold tracking-tight">{t.projects.otherReposTitle}</h3>
+          <p class="mt-1.5 max-w-xl text-sm text-muted">{t.projects.otherReposSubtitle}</p>
+        </div>
+        <a
+          href="https://github.com/huneyoliv?tab=repositories"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-accent transition-opacity hover:opacity-80"
+        >
+          {t.projects.openOnGithub}
+          <Icons name="arrowUpRight" size={15} />
+        </a>
+      </div>
+
+      <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" id="repo-list">
+        {others.map((repo, index) => {
+          const title = repo.name;
+          const desc = repo.description || t.projects.repoNoDescription;
+          return (
+            <li
+              class="card spotlight group p-4"
+              data-repo-item
+              data-overflow={index >= limit ? "true" : "false"}
+              data-reveal
+              style={`--reveal-delay:${(index % 3) * 70}ms`}
+            >
+              <a
+                href={repo.codeLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex h-full flex-col"
+              >
+                <div class="mb-2 flex items-start justify-between gap-3">
+                  <span class="font-mono text-sm font-semibold text-ink group-hover:text-accent">{title}</span>
+                  <Icons name="arrowUpRight" size={15} class="shrink-0 text-muted transition-colors group-hover:text-accent" />
+                </div>
+                <p class="line-clamp-2 text-xs leading-relaxed text-muted">{desc}</p>
+                <div class="mt-auto flex flex-wrap items-center gap-2.5 pt-3 font-mono text-[0.65rem] text-muted">
+                  {repo.language && (
+                    <span class="inline-flex items-center gap-1.5">
+                      <span class="h-1.5 w-1.5 rounded-full bg-accent/80" aria-hidden="true"></span>
+                      {repo.language}
+                    </span>
+                  )}
+                  {repo.stars > 0 && (
+                    <span class="inline-flex items-center gap-1">
+                      <Icons name="star" size={11} />
+                      {repo.stars}
+                    </span>
+                  )}
+                  {repo.updatedAt && <span>{formatDate(repo.updatedAt)}</span>}
+                </div>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+
+      {others.length > limit && (
+        <div class="mt-6 text-center">
+          <button
+            type="button"
+            id="repos-toggle"
+            class="btn-ghost"
+            aria-expanded="false"
+            data-show-all={t.projects.showAllRepos.replace("{count}", String(others.length))}
+            data-show-fewer={t.projects.showFewerRepos}
+          >
+            {t.projects.showAllRepos.replace("{count}", String(others.length))}
+          </button>
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
+{others.length > limit && (
+  <script>
+    const toggle = document.getElementById("repos-toggle");
+    const items = Array.from(document.querySelectorAll("[data-repo-item]"));
+    const overflow = items.filter((el) => el.getAttribute("data-overflow") === "true");
+    overflow.forEach((el) => el.classList.add("hidden"));
+    toggle?.addEventListener("click", () => {
+      const expanded = toggle.getAttribute("aria-expanded") === "true";
+      const showAll = toggle.dataset.showAll || "";
+      const showFewer = toggle.dataset.showFewer || "";
+      overflow.forEach((el) => {
+        el.classList.toggle("hidden", expanded);
+        if (!expanded) el.classList.add("is-visible");
+      });
+      toggle.setAttribute("aria-expanded", String(!expanded));
+      toggle.textContent = expanded ? showAll : showFewer;
+    });
+  </script>
+)}

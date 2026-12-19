@@ -1,93 +1,58 @@
 ---
-import { siteConfig } from "../config";
-import { t } from "../i18n/index";
+import { messages, type Lang } from "../i18n";
 import type { LinkedInEducation } from "../lib/linkedin";
-
-interface EducationItem {
-  school: string;
-  degree: string;
-  dateRange: string;
-  achievements?: string[];
-}
+import Icons from "./Icons.astro";
 
 interface Props {
-  lang?: string;
-  translatedEducation?: EducationItem[];
-  linkedinEducation?: LinkedInEducation[];
+  lang: Lang;
+  education: (LinkedInEducation & { translatedDegree?: string; translatedField?: string })[];
 }
 
-const { lang = "pt", translatedEducation, linkedinEducation = [] } = Astro.props;
-const configEducation = translatedEducation || siteConfig.education || [];
+const { lang, education } = Astro.props;
+const t = messages[lang];
 
-// Competências / Skills label para fallback bidirecional
-const skillsLabel = lang === "pt" ? "Principais competências" : "Core skills";
-const fallbackSkills = [
-  `${skillsLabel}: ${siteConfig.skills.join(", ")}`
-];
-
-const linkedinMapped = linkedinEducation.map((edu) => {
-  const achievements =
-    edu.description || edu.activities
-      ? [edu.description, edu.activities].filter(Boolean)
-      : fallbackSkills;
-
-  return {
-    school: edu.school,
-    degree: edu.degree
-      ? `${edu.degree}${edu.fieldOfStudy ? ` - ${edu.fieldOfStudy}` : ""}`.replace(/\bdegree\b/gi, "Degree")
-      : edu.fieldOfStudy || "",
-    dateRange: `${edu.startDate}${edu.endDate ? ` - ${edu.endDate}` : ""}`,
-    achievements: achievements as string[],
-  };
-});
-
-const education = linkedinMapped.length > 0 ? linkedinMapped : configEducation;
+function cleanDegree(degree: string): string {
+  return degree.replace(/\bDegree\b/gi, "").trim();
+}
 ---
 
 {education.length > 0 && (
-  <section id="education" class="py-24 px-6">
-    <div class="max-w-5xl mx-auto">
-      <h2
-        class="text-3xl font-bold text-neutral-900 dark:text-white mb-2 tracking-tight"
-      >
-        {t("education.title", lang)}
-      </h2>
-      <div
-        class="w-16 h-1 mb-10 rounded-full"
-        style={`background-color: ${siteConfig.accentColor}`}
-      ></div>
+  <section id="education" class="relative py-20 md:py-28" aria-labelledby="education-title">
+    <div class="shell">
+      <div class="mb-10 flex items-end gap-4" data-reveal>
+        <span class="eyebrow pb-1.5">{t.education.number}</span>
+        <h2 id="education-title" class="section-title">{t.education.title}</h2>
+      </div>
 
-      <div class="space-y-8">
-        {education.map((edu) => (
-          <div class="relative pl-8 border-l-2 border-neutral-200 dark:border-neutral-800">
-            <div
-              class="absolute left-[-9px] top-1 w-4 h-4 rounded-full border-2 bg-white dark:bg-neutral-950"
-              style={`border-color: ${siteConfig.accentColor}`}
-            ></div>
-            <h3 class="text-lg font-semibold text-neutral-900 dark:text-white">
-              {edu.degree}
-            </h3>
-            <p class="text-sm text-neutral-500 dark:text-neutral-400 mb-1">
-              {edu.school}
-            </p>
-            <p
-              class="text-xs font-medium mb-3"
-              style={`color: ${siteConfig.accentColor}`}
-            >
-              {edu.dateRange}
-            </p>
-            {edu.achievements && edu.achievements.length > 0 && (
-              <ul class="space-y-1.5">
-                {edu.achievements.map((achievement: string) => (
-                  <li class="text-sm text-neutral-600 dark:text-neutral-400 flex items-start gap-2">
-                    <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-neutral-400 dark:bg-neutral-600 shrink-0"></span>
-                    {achievement}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        ))}
+      <div class="grid gap-5 md:grid-cols-2">
+        {education.map((edu, index) => {
+          const degree = cleanDegree(edu.translatedDegree || edu.degree);
+          const field = edu.translatedField || edu.fieldOfStudy;
+          const start = (edu.startDate || "").trim();
+          const end = (edu.endDate || "").trim();
+          const isCurrent = !end || /^(presente|present|atual)$/i.test(end);
+          return (
+            <article class="card spotlight p-6" data-reveal style={`--reveal-delay:${index * 90}ms`}>
+              <div class="mb-3 flex items-center justify-between gap-3">
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface-2 text-accent" aria-hidden="true">
+                  <Icons name="terminal" size={16} />
+                </span>
+                <p class="font-mono text-[0.72rem] text-muted">
+                  {start}{isCurrent ? ` — ${t.experience.present}` : end ? ` — ${end}` : ""}
+                </p>
+              </div>
+              <h3 class="text-lg font-semibold leading-snug tracking-tight">
+                {degree}{field ? ` — ${field}` : ""}
+              </h3>
+              <p class="mt-1.5 text-sm text-accent">{edu.school}</p>
+              {(edu.description || edu.activities) && (
+                <p class="mt-3 text-sm leading-relaxed text-muted">
+                  {[edu.description, edu.activities].filter(Boolean).join(" · ")}
+                </p>
+              )}
+            </article>
+          );
+        })}
       </div>
     </div>
   </section>

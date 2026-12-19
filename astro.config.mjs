@@ -1,13 +1,11 @@
 import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
-
-const isGitHubPages = !process.env.CUSTOM_DOMAIN;
+import sitemap from "@astrojs/sitemap";
 
 export default defineConfig({
-  site: process.env.CUSTOM_DOMAIN
-    ? `https://${process.env.CUSTOM_DOMAIN}`
-    : "https://huneyoliv.github.io",
-  base: isGitHubPages ? "/portfolio" : "/",
+  site: "https://huneyoliv.dev.br",
+  base: "/",
+  trailingSlash: "ignore",
   i18n: {
     defaultLocale: "pt",
     locales: ["pt", "en"],
@@ -15,6 +13,17 @@ export default defineConfig({
       prefixDefaultLocale: false,
     },
   },
+  integrations: [
+    sitemap({
+      i18n: {
+        defaultLocale: "pt",
+        locales: {
+          pt: "pt-BR",
+          en: "en",
+        },
+      },
+    }),
+  ],
   vite: {
     plugins: [tailwindcss()],
   },

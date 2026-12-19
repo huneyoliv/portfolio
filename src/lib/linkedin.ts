@@ -15,7 +15,10 @@ export interface LinkedInExperience {
   location: string;
   startDate: string;
   endDate: string;
+  duration?: string;
   description: string;
+  employmentType?: string;
+  locationType?: string;
 }
 
 export interface LinkedInEducation {
@@ -24,8 +27,10 @@ export interface LinkedInEducation {
   fieldOfStudy: string;
   startDate: string;
   endDate: string;
+  duration?: string;
   activities: string;
   description: string;
+  schoolLogo?: string;
 }
 
 export interface LinkedInCertification {
@@ -54,16 +59,26 @@ const EMPTY_DATA: LinkedInData = {
   certifications: [],
 };
 
-export function loadLinkedInData(): LinkedInData {
+function readJson(filePath: string): LinkedInData | null {
   try {
-    const filePath = path.resolve("data/linkedin/profile.json");
-    if (!fs.existsSync(filePath)) return EMPTY_DATA;
-
-    const raw = fs.readFileSync(filePath, "utf-8");
-    return JSON.parse(raw) as LinkedInData;
+    if (!fs.existsSync(filePath)) return null;
+    return JSON.parse(fs.readFileSync(filePath, "utf-8")) as LinkedInData;
   } catch {
-    return EMPTY_DATA;
+    return null;
   }
+}
+
+const FALLBACK_PATH = path.resolve("src/data/linkedin-fallback.json");
+
+/**
+ * Loads the data scraped by scripts/linkedin-scrape.mjs (used in CI), falling back
+ * to a committed snapshot so local builds and forks still render the real content.
+ */
+export function loadLinkedInData(dataDir: string = "data"): LinkedInData {
+  const scraped = readJson(path.resolve(dataDir, "linkedin", "profile.json"));
+  if (scraped) return scraped;
+  const fallback = readJson(FALLBACK_PATH);
+  return fallback ?? EMPTY_DATA;
 }
 
 export function mergeSkills(
@@ -75,11 +90,29 @@ export function mergeSkills(
 
   for (const skill of [...configSkills, ...linkedInSkills]) {
     const normalized = skill.toLowerCase().trim();
-    if (!seen.has(normalized)) {
-      seen.add(normalized);
-      merged.push(skill);
-    }
+    if (!normalized || seen.has(normalized)) continue;
+    seen.add(normalized);
+    merged.push(skill);
   }
 
   return merged;
+}
+
+/** Normalizes dates such as "Presente"/"Present" into a single UI-agnostic token. */
+export function normalizeDateRange(startDate: string, endDate: string): {
+  start: string;
+  end: string;
+  isCurrent: boolean;
+} {
+  const end = (endDate || "").trim();
+  const isCurrent = /^(presente|present|atual|current|agora|o momento)$/i.test(end) || end === "";
+  return { start: (startDate || "").trim(), end: isCurrent ? "" : end, isCurrent };
+}
+
+/**
+ * Company name fallback: the LinkedIn scraper stores an empty string when the
+ * experience has no company (self-employed). The UI shows a localized label.
+ */
+export function resolveCompany(company: string, fallbackLabel: string): string {
+  return company?.trim() ? company.trim() : fallbackLabel;
 }

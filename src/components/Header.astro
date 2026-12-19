@@ -1,79 +1,127 @@
 ---
 import { siteConfig } from "../config";
-import { t } from "../i18n/index";
+import { messages, localePath, type Lang } from "../i18n";
+import Icons from "./Icons.astro";
 
 interface Props {
-  lang?: string;
-  hasExperience?: boolean;
-  hasCertifications?: boolean;
+  lang?: Lang;
+  currentSection?: string;
 }
 
-const { lang = "pt", hasExperience = false, hasCertifications = false } = Astro.props;
-const otherLang = lang === "pt" ? "en" : "pt";
-const otherLangUrl = lang === "pt" ? "/en" : "/";
+const { lang = "pt", currentSection } = Astro.props;
+const t = messages[lang];
+const otherLang: Lang = lang === "pt" ? "en" : "pt";
 
-const navItems = [
-  { key: "nav.about", href: "#about" },
-  { key: "nav.projects", href: "#projects" },
-  ...(hasExperience ? [{ key: "nav.experience", href: "#experience" }] : []),
-  { key: "nav.education", href: "#education" },
-  ...(hasCertifications ? [{ key: "nav.certifications", href: "#certifications" }] : []),
-  { key: "nav.contact", href: "#contact" },
-];
+const navItems = (
+  [
+    ["about", "about"],
+    ["projects", "projects"],
+    ["experience", "experience"],
+    ["education", "education"],
+    ["certifications", "certifications"],
+    ["contact", "contact"],
+  ] as const
+).map(([key, hash]) => ({ key, hash, label: t.nav[key], href: `#${hash}` }));
+
+const home = localePath(lang, "/");
+const otherHref = localePath(otherLang, "/");
 ---
 
 <header
-  class="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-neutral-950/80 backdrop-blur-md border-b border-neutral-200 dark:border-neutral-800"
+  class="fixed inset-x-0 top-0 z-50 border-b border-line/70 bg-bg/80 backdrop-blur-xl supports-[backdrop-filter]:bg-bg/65"
+  data-lang={lang}
+  data-sections={JSON.stringify(navItems.map((n) => n.hash))}
 >
-  <nav class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
-    <a href={lang === "pt" ? "/" : "/en"} class="text-lg font-bold tracking-tight text-neutral-900 dark:text-white">
-      &lt;{siteConfig.name} /&gt;
+  <div class="shell flex h-16 items-center justify-between gap-3">
+    <a href={home} class="group flex items-center gap-2.5" aria-label={t.a11y.home}>
+      <span class="relative grid h-8 w-8 place-items-center rounded-lg border border-line-strong bg-surface font-mono text-xs font-bold text-accent">
+        H
+        <span class="spark absolute -right-1 -top-1 h-2 w-2 rounded-full bg-accent"></span>
+      </span>
+      <span class="hidden text-sm font-semibold tracking-tight sm:inline">
+        {siteConfig.name}
+        <span class="text-muted">/ dev</span>
+      </span>
     </a>
 
-    <div class="flex items-center gap-6">
-      <ul class="hidden md:flex items-center gap-6 text-sm">
+    <nav class="hidden items-center lg:flex" aria-label={lang === "pt" ? "Seções principais" : "Main sections"}>
+      <ul class="flex items-center gap-1 rounded-full border border-line bg-surface/70 p-1">
         {navItems.map((item) => (
           <li>
             <a
               href={item.href}
-              class="text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors"
+              data-nav-link={item.hash}
+              aria-current={currentSection === item.hash ? "true" : undefined}
+              class:list={[
+                "relative inline-flex min-h-10 items-center rounded-full px-3.5 text-[0.8rem] font-medium text-muted transition-colors hover:text-ink",
+                "data-[active]:bg-accent-soft data-[active]:text-accent",
+              ]}
             >
-              {t(item.key, lang)}
+              {item.label}
             </a>
           </li>
         ))}
       </ul>
+    </nav>
+
+    <div class="flex items-center gap-1.5">
+      <button
+        type="button"
+        id="palette-open"
+        class="inline-flex h-10 items-center gap-2 rounded-lg border border-line bg-surface px-2.5 text-xs text-muted transition-colors hover:border-line-strong hover:text-ink"
+        aria-label={t.a11y.palette}
+        aria-haspopup="dialog"
+      >
+        <Icons name="search" size={14} />
+        <span class="hidden font-mono md:inline">Ctrl K</span>
+      </button>
 
       <a
-        href={otherLangUrl}
-        class="text-xs font-semibold px-3 py-1.5 rounded-full border border-neutral-300 dark:border-neutral-700 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:border-neutral-500 transition-all"
+        href={otherHref}
+        id="lang-switch"
+        class="inline-flex min-h-10 items-center rounded-lg px-2.5 font-mono text-[0.7rem] font-semibold uppercase tracking-wider text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+        hreflang={otherLang === "en" ? "en" : "pt-BR"}
       >
-        {otherLang.toUpperCase()}
+        {otherLang === "en" ? "EN" : "PT"}
       </a>
 
       <button
-        id="mobile-menu-btn"
-        class="md:hidden text-neutral-600 dark:text-neutral-400"
-        aria-label="Menu"
+        type="button"
+        data-theme-toggle
+        class="theme-toggle inline-flex h-10 w-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+        aria-label={t.a11y.theme}
+        aria-pressed="false"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="4" x2="20" y1="12" y2="12"></line>
-          <line x1="4" x2="20" y1="6" y2="6"></line>
-          <line x1="4" x2="20" y1="18" y2="18"></line>
-        </svg>
+        <svg class="h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+
+      <button
+        type="button"
+        id="mobile-menu-btn"
+        class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-ink lg:hidden"
+        aria-label={t.a11y.openMenu}
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <Icons name="menu" />
       </button>
     </div>
-  </nav>
+  </div>
 
-  <div id="mobile-menu" class="hidden md:hidden border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950">
-    <ul class="flex flex-col px-6 py-4 gap-4 text-sm">
+  <div
+    id="mobile-menu"
+    class="hidden border-t border-line bg-bg lg:hidden"
+  >
+    <ul class="shell flex flex-col gap-1 py-4">
       {navItems.map((item) => (
         <li>
           <a
             href={item.href}
-            class="text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors"
+            class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-ink"
           >
-            {t(item.key, lang)}
+            {item.label}
+            <Icons name="arrowRight" size={14} />
           </a>
         </li>
       ))}
@@ -82,12 +130,93 @@ const navItems = [
 </header>
 
 <script>
+  // Mobile menu
   const btn = document.getElementById("mobile-menu-btn");
   const menu = document.getElementById("mobile-menu");
-  btn?.addEventListener("click", () => {
-    menu?.classList.toggle("hidden");
+  const header = document.querySelector("header");
+  const lang = header?.dataset.lang || "pt";
+  const sectionIds: string[] = JSON.parse(header?.dataset.sections || "[]");
+
+  const setMenu = (open: boolean) => {
+    menu?.classList.toggle("hidden", !open);
+    btn?.setAttribute("aria-expanded", String(open));
+    btn?.setAttribute(
+      "aria-label",
+      open
+        ? lang === "pt" ? "Fechar menu" : "Close menu"
+        : lang === "pt" ? "Abrir menu" : "Open menu"
+    );
+  };
+  btn?.addEventListener("click", () => setMenu(menu?.classList.contains("hidden") ?? false));
+  menu?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") setMenu(false);
   });
-  menu?.querySelectorAll("a").forEach((a) => {
-    a.addEventListener("click", () => menu?.classList.add("hidden"));
+
+  // Scroll spy
+  const links = Array.from(document.querySelectorAll("[data-nav-link]"));
+  const sections = sectionIds
+    .map((id) => document.getElementById(id))
+    .filter((el): el is HTMLElement => Boolean(el));
+
+  const activate = (id: string) => {
+    links.forEach((link) => {
+      const active = link.getAttribute("data-nav-link") === id;
+      if (active) link.setAttribute("data-active", "");
+      else link.removeAttribute("data-active");
+      if (active) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    });
+  };
+
+  if ("IntersectionObserver" in window && sections.length) {
+    const visible = new Map();
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => visible.set(entry.target.id, entry.intersectionRatio));
+        let bestId = "";
+        let bestRatio = 0;
+        visible.forEach((ratio, id) => {
+          if (ratio > bestRatio) {
+            bestRatio = ratio;
+            bestId = id;
+          }
+        });
+        if (bestId) activate(bestId);
+      },
+      { rootMargin: "-20% 0px -55% 0px", threshold: [0, 0.15, 0.35, 0.6] }
+    );
+    sections.forEach((s) => io.observe(s));
+
+    // Near the bottom of the page, highlight contact.
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+          activate(sectionIds[sectionIds.length - 1]);
+        }
+      },
+      { passive: true }
+    );
+  }
+
+  // Keep the current in-page section when switching languages.
+  document.getElementById("lang-switch")?.addEventListener("click", () => {
+    if (location.hash) {
+      const link = document.getElementById("lang-switch") as HTMLAnchorElement | null;
+      if (link) link.href = link.pathname + location.hash;
+    }
+  });
+
+  // Palette request (Ctrl/Cmd+K and header button)
+  const palette = () => document.getElementById("command-palette");
+  document.getElementById("palette-open")?.addEventListener("click", () => {
+    palette()?.dispatchEvent(new CustomEvent("palette:open"));
+  });
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      palette()?.dispatchEvent(new CustomEvent("palette:open"));
+    }
   });
 </script>
