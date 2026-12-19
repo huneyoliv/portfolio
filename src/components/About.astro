@@ -1,7 +1,6 @@
 ---
 import { messages, type Lang } from "../i18n";
 import { skillGroups } from "../data/skills";
-import Icons from "./Icons.astro";
 
 interface Props {
   lang: Lang;
@@ -26,10 +25,6 @@ const t = messages[lang];
         </p>
         <p class="max-w-2xl text-pretty text-base leading-relaxed text-muted md:text-lg">
           {aboutMe}
-        </p>
-        <p class="mt-6 flex max-w-2xl items-start gap-2.5 rounded-xl border border-line bg-surface p-4 text-sm leading-relaxed text-muted">
-          <Icons name="sparkles" size={16} class="mt-0.5 shrink-0 text-accent" />
-          <span>{t.about.benchNote}</span>
         </p>
       </div>
 

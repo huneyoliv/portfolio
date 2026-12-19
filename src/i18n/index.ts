@@ -65,7 +65,6 @@ const pt = {
       mobile: "Mobile & Desktop",
       data: "Dados & Cloud",
     },
-    benchNote: "Do multímetro ao terminal: o mesmo método de diagnóstico, aplicado ao código.",
   },
   projects: {
     number: "02",
@@ -234,7 +233,6 @@ const en: typeof pt = {
       mobile: "Mobile & Desktop",
       data: "Data & Cloud",
     },
-    benchNote: "From multimeter to terminal: the same troubleshooting method, applied to code.",
   },
   projects: {
     number: "02",
