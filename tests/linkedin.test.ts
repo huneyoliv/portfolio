@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { loadLinkedInData, mergeSkills, normalizeDateRange, resolveCompany } from "../src/lib/linkedin";
+import { loadLinkedInData, mergeSkills, normalizeDateRange, normalizeLocation, resolveCompany } from "../src/lib/linkedin";
 
 const tempDirs: string[] = [];
 
@@ -63,6 +63,15 @@ describe("linkedin data", () => {
     expect(normalizeDateRange("Jan 2022", "Presente")).toEqual({ start: "Jan 2022", end: "", isCurrent: true });
     expect(normalizeDateRange("Jan 2022", "Present")).toEqual({ start: "Jan 2022", end: "", isCurrent: true });
     expect(normalizeDateRange("Jan 2022", "")).toEqual({ start: "Jan 2022", end: "", isCurrent: true });
+  });
+
+  it("normalizes machine-translated Boquim locations", () => {
+    expect(normalizeLocation("博金, SE", "pt")).toBe("Boquim, Sergipe, Brasil");
+    expect(normalizeLocation("博金, SE", "en")).toBe("Boquim, Sergipe, Brazil");
+    expect(normalizeLocation("Boquim, Sergipe, Brasil", "pt")).toBe("Boquim, Sergipe, Brasil");
+    expect(normalizeLocation("Boquim, Sergipe, Brazil", "en")).toBe("Boquim, Sergipe, Brazil");
+    expect(normalizeLocation("Recife, Pernambuco, Brasil", "en")).toBe("Recife, Pernambuco, Brazil");
+    expect(normalizeLocation("", "pt")).toBe("");
   });
 
   it("merges skills case-insensitively without duplicates", () => {

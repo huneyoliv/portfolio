@@ -30,11 +30,9 @@ const pt = {
     contact: "Contato",
   },
   hero: {
-    badge: "Aberto a oportunidades",
-    eyebrow: "Portfólio 2026 · Boquim, Sergipe",
     intro: "Olá, eu sou",
     name: "Huney Oliveira",
-    roles: ["Desenvolvedor FullStack", "Desenvolvedor Mobile", "Back-end & APIs", "Rumo a Dados"],
+    roles: ["Desenvolvedor FullStack", "Desenvolvedor Mobile", "Back-end & APIs"],
     pitch:
       "Construo back-ends robustos, aplicativos mobile e ferramentas open source — com a mesma curiosidade que começou numa bancada de manutenção em 2019.",
     ctaProjects: "Ver projetos",
@@ -44,7 +42,7 @@ const pt = {
     bench: {
       title: "bancada.log",
       line1: ">$ quem sou eu --resumo",
-      line2: "FullStack · Mobile · Back-end · Dados",
+      line2: "FullStack · Mobile · Back-end",
       line3: ">$ status",
       line4: "disponível para novos desafios",
     },
@@ -201,11 +199,9 @@ const en: typeof pt = {
     contact: "Contact",
   },
   hero: {
-    badge: "Open to opportunities",
-    eyebrow: "Portfolio 2026 · Boquim, Sergipe",
     intro: "Hi, I'm",
     name: "Huney Oliveira",
-    roles: ["FullStack Developer", "Mobile Developer", "Back-end & APIs", "Moving into Data"],
+    roles: ["FullStack Developer", "Mobile Developer", "Back-end & APIs"],
     pitch:
       "I build robust back-ends, mobile apps and open source tools — with the same curiosity that started on a repair bench back in 2019.",
     ctaProjects: "See projects",
@@ -215,7 +211,7 @@ const en: typeof pt = {
     bench: {
       title: "bench.log",
       line1: ">$ whoami --summary",
-      line2: "FullStack · Mobile · Back-end · Data",
+      line2: "FullStack · Mobile · Back-end",
       line3: ">$ status",
       line4: "available for new challenges",
     },

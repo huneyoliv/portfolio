@@ -1,6 +1,6 @@
 ---
 import { messages, type Lang } from "../i18n";
-import { normalizeDateRange, resolveCompany, type LinkedInExperience } from "../lib/linkedin";
+import { normalizeDateRange, normalizeLocation, resolveCompany, type LinkedInExperience } from "../lib/linkedin";
 import Icons from "./Icons.astro";
 
 interface Props {
@@ -35,6 +35,7 @@ function splitBullets(text: string): string[] {
           const title = exp.translatedTitle || exp.title;
           const bullets = splitBullets(exp.translatedDescription || exp.description);
           const workType = exp.employmentType ? typeLabels[exp.employmentType.toLowerCase()] : undefined;
+          const location = normalizeLocation(exp.location, lang);
           return (
             <li class="relative" data-reveal style={`--reveal-delay:${index * 90}ms`}>
               <span class="absolute -left-[2.2rem] top-1.5 h-3 w-3 rounded-full border-2 border-accent bg-bg md:-left-[2.82rem]" aria-hidden="true"></span>
@@ -46,10 +47,10 @@ function splitBullets(text: string): string[] {
               </div>
               <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                 <span class="font-medium text-accent">{company}</span>
-                {exp.location && (
+                {location && (
                   <>
                     <span class="text-muted/60" aria-hidden="true">/</span>
-                    <span class="text-muted">{exp.location}</span>
+                    <span class="text-muted">{location}</span>
                   </>
                 )}
                 {workType && (

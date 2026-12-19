@@ -33,15 +33,8 @@ const otherHref = localePath(otherLang, "/");
   data-sections={JSON.stringify(navItems.map((n) => n.hash))}
 >
   <div class="shell flex h-16 items-center justify-between gap-3">
-    <a href={home} class="group flex items-center gap-2.5" aria-label={t.a11y.home}>
-      <span class="relative grid h-8 w-8 place-items-center rounded-lg border border-line-strong bg-surface font-mono text-xs font-bold text-accent">
-        H
-        <span class="spark absolute -right-1 -top-1 h-2 w-2 rounded-full bg-accent"></span>
-      </span>
-      <span class="hidden text-sm font-semibold tracking-tight sm:inline">
-        {siteConfig.name}
-        <span class="text-muted">/ dev</span>
-      </span>
+    <a href={home} class="sr-only focus:not-sr-only focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2 focus:text-sm focus:text-ink" aria-label={t.a11y.home}>
+      {siteConfig.name}
     </a>
 
     <nav class="hidden items-center lg:flex" aria-label={lang === "pt" ? "Seções principais" : "Main sections"}>
@@ -64,7 +57,7 @@ const otherHref = localePath(otherLang, "/");
       </ul>
     </nav>
 
-    <div class="flex items-center gap-1.5">
+    <div class="ml-auto flex items-center gap-1.5">
       <button
         type="button"
         id="palette-open"

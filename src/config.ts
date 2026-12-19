@@ -9,7 +9,6 @@ export const siteConfig = {
     "Portfolio of Huney Oliveira, FullStack & Mobile developer. From the repair bench to production code: back-end, apps and open source tools.",
   accentColor: "#F4A340",
   startYear: 2019,
-  availability: true,
   social: {
     email: "contato@huneyoliv.dev.br",
     linkedin: "https://linkedin.com/in/huneyoliv",

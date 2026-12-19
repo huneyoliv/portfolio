@@ -116,3 +116,22 @@ export function normalizeDateRange(startDate: string, endDate: string): {
 export function resolveCompany(company: string, fallbackLabel: string): string {
   return company?.trim() ? company.trim() : fallbackLabel;
 }
+
+const BOQUIM_LOCATION = {
+  pt: "Boquim, Sergipe, Brasil",
+  en: "Boquim, Sergipe, Brazil",
+} as const;
+
+/**
+ * The LinkedIn scraper occasionally returns the location machine-translated
+ * (e.g. "博金, SE" for Boquim) or with a different country spelling. Normalizes
+ * known cases while leaving unrelated locations untouched.
+ */
+export function normalizeLocation(location: string, lang: "pt" | "en" = "pt"): string {
+  const clean = (location || "").trim();
+  if (!clean) return "";
+  const hasCjk = /[\u3400-\u9fff]/.test(clean);
+  if (hasCjk || /boquim/i.test(clean)) return BOQUIM_LOCATION[lang];
+  if (lang === "en") return clean.replace(/\bBrasil\b/g, "Brazil");
+  return clean.replace(/\bBrazil\b/g, "Brasil");
+}

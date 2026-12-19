@@ -199,6 +199,10 @@ const projectItems = items.filter((i) => i.kind === "project");
     root.hidden = false;
     root.classList.remove("hidden");
     root.classList.add("flex");
+    // Restart the entrance animation on every open.
+    root.classList.remove("palette-visible");
+    void root.offsetWidth;
+    root.classList.add("palette-visible");
     document.body.style.overflow = "hidden";
     if (input) {
       input.value = "";
@@ -209,6 +213,7 @@ const projectItems = items.filter((i) => i.kind === "project");
 
   const close = () => {
     if (!root) return;
+    root.classList.remove("palette-visible");
     root.classList.add("hidden");
     root.classList.remove("flex");
     root.hidden = true;
