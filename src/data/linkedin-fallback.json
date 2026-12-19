@@ -1,0 +1,87 @@
+{
+  "lastUpdated": "2026-12-18T00:00:00.000Z",
+  "profile": {
+    "name": "Huney Oliveira",
+    "headline": "Desenvolvedor FullStack e Mobile",
+    "summary": "Comecei a estudar programação em 2019, inicialmente como uma brincadeira, movido pela curiosidade de entender o que acontecia por trás das telas. Com o tempo, essa curiosidade se transformou em paixão e dedicação. Desde então, venho me especializando em desenvolvimento Back-End, com foco na criação de APIs robustas, na implementação de arquiteturas de microsserviços e na otimização de sistemas de alta performance. Atualmente, estou em processo de transição para a área de Ciência de Dados, unindo minha experiência em desenvolvimento à análise e interpretação de dados.",
+    "location": "Boquim, Sergipe, Brasil",
+    "industry": "Tecnologia"
+  },
+  "experience": [
+    {
+      "title": "Técnico de manutenção",
+      "company": "",
+      "location": "Boquim, Sergipe, Brasil",
+      "startDate": "Nov 2023",
+      "endDate": "Dec 2025",
+      "duration": "",
+      "description": "• Diagnostiquei e reparei mais de 100 equipamentos (placas-mãe, SSDs, trilhas danificadas, fontes). • Realizei instalação e configuração de sistemas operacionais Windows e Linux em ambientes de produção. • Configurei redes locais e instalei impressoras, garantindo disponibilidade dos ambientes de trabalho dos clientes. • Desenvolvi habilidade de resolução sistemática de problemas — base direta para debugging em código.",
+      "employmentType": "Autônomo",
+      "locationType": ""
+    },
+    {
+      "title": "Técnico de manutenção",
+      "company": "TeraBoss",
+      "location": "Boquim, Sergipe, Brazil",
+      "startDate": "Jan 2022",
+      "endDate": "Nov 2023",
+      "duration": "",
+      "description": "• Realizei manutenção e reparo em equipamentos de clientes (placas-mãe, fontes, SSDs e trilhas danificadas). • Diagnostiquei falhas de hardware e software e montei novos equipamentos sob demanda. • Instalei e configurei sistemas operacionais Windows e Linux em ambientes de produção. • Aprendi na prática a trabalhar sob pressão, entregar com qualidade e comunicar soluções técnicas a clientes não-técnicos.",
+      "employmentType": "",
+      "locationType": ""
+    }
+  ],
+  "education": [
+    {
+      "school": "Universidade Federal de Sergipe",
+      "degree": "Bacharelado em Ciência da Computação",
+      "fieldOfStudy": "Tecnologia da Informação",
+      "startDate": "Mar 2026",
+      "endDate": "Dec 2031",
+      "duration": "",
+      "description": "",
+      "activities": "",
+      "schoolLogo": ""
+    },
+    {
+      "school": "Universidade Tiradentes-Unit",
+      "degree": "Bacharelado",
+      "fieldOfStudy": "Sistemas de Informação",
+      "startDate": "Jul 2025",
+      "endDate": "Mar 2026",
+      "duration": "",
+      "description": "",
+      "activities": "",
+      "schoolLogo": ""
+    }
+  ],
+  "skills": [
+    "linux",
+    "ts",
+    "js",
+    "nestjs",
+    "nodejs",
+    "vite",
+    "react",
+    "py",
+    "fastapi",
+    "mysql",
+    "mongodb",
+    "postgres",
+    "flutter",
+    "swift",
+    "docker",
+    "cloudflare",
+    "aws",
+    "gcp"
+  ],
+  "certifications": [
+    {
+      "name": "Certificado Google Cloud Computing Foundations",
+      "authority": "Google",
+      "startDate": "Apr 2026",
+      "url": "",
+      "logo": ""
+    }
+  ]
+}
