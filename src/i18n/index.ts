@@ -41,7 +41,7 @@ const pt = {
     since: "desde 2019",
     bench: {
       title: "bancada.log",
-      line1: ">$ quem sou eu --resumo",
+      line1: ">$ whoami --resumo",
       line2: "FullStack · Mobile · Back-end",
       line3: ">$ status",
       line4: "disponível para novos desafios",
